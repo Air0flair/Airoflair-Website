@@ -74,6 +74,12 @@ export default function HomePage() {
       description: "Complete Airoflair Inspect functionality with unlimited users.",
       features: ["Dashboard", "Inspection Templates", "Inspections", "Anomaly Management", "Equipment", "Temporary Repairs", "Risk Based Inspection", "Reports Centre", "Unlimited Users"],
     },
+    {
+      name: "Enterprise", monthly: "Custom", yearly: "Contact us for a tailored solution", inspectors: "Custom",
+      description: "Custom Inspection Management and Integrity Management Systems designed around your company, assets, workflows and reporting requirements.",
+      features: ["Custom Inspection Management Systems", "Custom Integrity Management Systems", "Custom workflows and reporting", "Custom users, templates and company setup", "Dedicated implementation and support"],
+      contactOnly: true,
+    },
   ];
 
   const contactEndpoint = (process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || "").trim();
@@ -328,9 +334,9 @@ export default function HomePage() {
                   </ul>
                   <a
                     className="btn btnPrimary pricingButton"
-                    href={INSPECT_SIGNUP_URL}
+                    href={plan.contactOnly ? "#contact" : INSPECT_SIGNUP_URL}
                   >
-                    {`Choose ${plan.name}`}
+                    {plan.contactOnly ? "Contact Us" : `Choose ${plan.name}`}
                   </a>
                 </div>
               ))}
