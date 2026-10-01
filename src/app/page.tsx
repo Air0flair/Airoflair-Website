@@ -59,37 +59,20 @@ export default function HomePage() {
 
   const companyPlans = [
     {
-      name: "Starter",
-      monthly: "$29",
-      yearly: "$299",
-      inspectors: "3 inspectors",
-      description: "For smaller inspection teams starting with controlled company templates and assigned mobile inspections.",
-      features: ["1 month free trial", "Approved company templates", "Assigned inspections", "Company-controlled inspector setup"],
+      name: "Starter", monthly: "$199.99", yearly: "$1,999.99", inspectors: "10 Users",
+      description: "Core inspection management for teams of up to 10 users.",
+      features: ["Dashboard", "Inspection Templates", "Inspections", "Reports Centre", "10 User access"],
     },
     {
-      name: "Professional",
-      monthly: "$49",
-      yearly: "$499",
-      inspectors: "10 inspectors",
-      description: "The main company plan for inspection teams that need a structured dashboard and controlled mobile workflow.",
-      features: ["1 month free trial", "Up to 10 inspectors", "Template approval workflow", "Inspection management dashboard"],
+      name: "Professional", monthly: "$399.99", yearly: "$3,999.99", inspectors: "10 Users",
+      description: "Advanced inspection management with anomaly and equipment control for teams of up to 10 users.",
+      features: ["Dashboard", "Inspection Templates", "Inspections", "Anomaly Management", "Equipment", "Reports Centre", "10 User access"],
       highlighted: true,
     },
     {
-      name: "Team",
-      monthly: "$89",
-      yearly: "$899",
-      inspectors: "25 inspectors",
-      description: "For larger inspection teams managing more inspectors, more assigned work and a wider template library.",
-      features: ["1 month free trial", "Up to 25 inspectors", "Portal-controlled profiles", "Priority setup support"],
-    },
-    {
-      name: "Enterprise",
-      monthly: "Custom",
-      yearly: "Dedicated setup",
-      inspectors: "Custom users",
-      description: "For companies needing a dedicated setup, custom workflow, larger user control or tailored reporting structure.",
-      features: ["Custom company setup", "Custom users and templates", "Dedicated workflow planning", "Enterprise support"],
+      name: "Team", monthly: "$599.99", yearly: "$5,999.99", inspectors: "Unlimited Users",
+      description: "Complete Airoflair Inspect functionality with unlimited users.",
+      features: ["Dashboard", "Inspection Templates", "Inspections", "Anomaly Management", "Equipment", "Temporary Repairs", "Risk Based Inspection", "Reports Centre", "Unlimited Users"],
     },
   ];
 
@@ -318,11 +301,9 @@ export default function HomePage() {
           <section id="inspect-company-plans" className="inspectPricingPanel">
             <div className="sectionIntro centerIntro compactPricingIntro">
               <span className="eyebrow productsEyebrow">Airoflair Inspect Company Plans</span>
-              <h2 className="sectionTitle">Choose a plan and start with a 1 month trial</h2>
+              <h2 className="sectionTitle">Choose a plan and start with a 30-day free trial</h2>
               <p className="sectionText">
-                Company Login is designed for inspection teams that want the portal to control users, approved
-                templates, assigned inspections and completed inspection data. Inspectors use the same Airoflair
-                Inspect app while the company dashboard manages the connected workflow.
+                Choose the level of integrity management functionality your team needs. Payment authorisation is required before the first 30-day free trial starts. Cancelling stops upcoming renewals and a second free trial is not available.
               </p>
             </div>
 
@@ -347,9 +328,9 @@ export default function HomePage() {
                   </ul>
                   <a
                     className="btn btnPrimary pricingButton"
-                    href={plan.name === "Enterprise" ? "#contact" : INSPECT_SIGNUP_URL}
+                    href={INSPECT_SIGNUP_URL}
                   >
-                    {plan.name === "Enterprise" ? "Start Enterprise Setup" : `Choose ${plan.name}`}
+                    {`Choose ${plan.name}`}
                   </a>
                 </div>
               ))}
