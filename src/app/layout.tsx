@@ -12,8 +12,10 @@ const GA_ID = "G-CB9WEQEB2Y";
 const RECAPTCHA_SITE_KEY = (process.env.NEXT_PUBLIC_RECAPTCHA_SITE_KEY || "").trim();
 
 export const metadata = {
-  title: "Airoflair",
-  description: "Professional inspection software for companies, individual inspectors and fast field reporting.",
+  title: { default: "Airoflair | Professional Inspection Management", template: "%s | Airoflair" },
+  description: "Airoflair Inspect for professional inspection reporting, Connect for enterprise integrity management, and custom Digital Products.",
+  metadataBase: new URL("https://airoflair.com"),
+  icons: { icon: "/favicon.ico?v=20261119", shortcut: "/favicon.ico?v=20261119", apple: "/favicon.ico?v=20261119" },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -45,9 +47,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         ) : null}
       </head>
 
-      <body className="min-h-screen flex flex-col">
+      <body>
         <Header />
-        <main className="flex-grow">{children}</main>
+        <div id="page-content">{children}</div>
         <Footer />
       </body>
     </html>

@@ -1,604 +1,102 @@
-"use client";
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import ProductBrandLogo from '@/components/ProductBrandLogo';
+import { APP_STORE_URL, GOOGLE_PLAY_URL, INSPECT_LOGIN_URL, INSPECT_SIGNUP_URL, digitalProducts } from '@/lib/site';
 
-import React, { useMemo, useState } from "react";
-import Image from "next/image";
+export const metadata: Metadata = {
+  title:'Professional Inspection Management & Asset Integrity',
+  description:'Airoflair Inspect combines professional inspection reporting, offline mobile capture and company workflows. Explore Connect enterprise integrity management and custom software.',
+};
 
-import inspectLogo from "@/assets/images/inspectlogo.png";
-import macbookMain from "@/assets/images/macbookmain.png";
-import inspectShot1 from "@/assets/images/Airoflair Inspect 1.jpg";
-import inspectShot2 from "@/assets/images/Airoflair Inspect 2.jpg";
-import inspectShot3 from "@/assets/images/Airoflair Inspect 3.jpg";
-import inspectShot4 from "@/assets/images/Airoflair Inspect 4.jpg";
-
-import quickShot1 from "@/assets/images/Airoflair Quick Inspect 1.jpg";
-import quickShot2 from "@/assets/images/Airoflair Quick Inspect 2.jpg";
-
-import dataShot1 from "@/assets/images/Airoflair Data 1.jpg";
-import dataShot2 from "@/assets/images/Airoflair Data 2.jpg";
-import dataShot3 from "@/assets/images/Airoflair Data 3.jpg";
-
-import appleStore from "@/assets/images/apple-store.svg";
-import googlePlay from "@/assets/images/google-play.svg";
-
-import whatsappIcon from "@/assets/images/whatsapp.svg";
-import mailIcon from "@/assets/images/mail.svg";
-
-declare global {
-  interface Window {
-    grecaptcha?: {
-      ready: (cb: () => void) => void;
-      execute: (siteKey: string, opts: { action: string }) => Promise<string>;
-    };
-    __RECAPTCHA_SITE_KEY__?: string;
-  }
-}
-
-const INSPECT_SIGNUP_URL = "https://inspect.airoflair.com/signup";
-
-export default function HomePage() {
-  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
-  const [errorMsg, setErrorMsg] = useState<string>("");
-
-  const [form, setForm] = useState({
-    firstName: "",
-    lastName: "",
-    phone: "",
-    email: "",
-    message: "",
-  });
-
-  const appLinks = useMemo(
-    () => ({
-      inspect: {
-        apple: "https://apps.apple.com/us/app/airoflair-inspect/id6443913558",
-        google: "https://play.google.com/store/apps/details?id=com.inspectmobile",
-      },
-    }),
-    []
-  );
-
-  const companyPlans = [
-    {
-      name: "Starter", monthly: "$199.99", yearly: "$1,999.99", inspectors: "10 Users",
-      description: "Core inspection management for teams of up to 10 users.",
-      features: ["Dashboard", "Inspection Templates", "Inspections", "Reports Centre", "10 User access"],
-    },
-    {
-      name: "Professional", monthly: "$399.99", yearly: "$3,999.99", inspectors: "10 Users",
-      description: "Advanced inspection management with anomaly and equipment control for teams of up to 10 users.",
-      features: ["Dashboard", "Inspection Templates", "Inspections", "Anomaly Management", "Equipment", "Reports Centre", "10 User access"],
-      highlighted: true,
-    },
-    {
-      name: "Team", monthly: "$599.99", yearly: "$5,999.99", inspectors: "Unlimited Users",
-      description: "Complete Airoflair Inspect functionality with unlimited users.",
-      features: ["Dashboard", "Inspection Templates", "Inspections", "Anomaly Management", "Equipment", "Temporary Repairs", "Risk Based Inspection", "Reports Centre", "Unlimited Users"],
-    },
-    {
-      name: "Enterprise", monthly: "Custom", yearly: "Contact us for a tailored solution", inspectors: "Custom",
-      description: "Custom Inspection Management and Integrity Management Systems designed around your company, assets, workflows and reporting requirements.",
-      features: ["Custom Inspection Management Systems", "Custom Integrity Management Systems", "Custom workflows and reporting", "Custom users, templates and company setup", "Dedicated implementation and support"],
-      contactOnly: true,
-    },
-  ];
-
-  const contactEndpoint = (process.env.NEXT_PUBLIC_CONTACT_ENDPOINT || "").trim();
-
-  function getSiteKey() {
-    return (typeof window !== "undefined" ? window.__RECAPTCHA_SITE_KEY__ || "" : "").trim();
-  }
-
-  async function getRecaptchaToken(action: string) {
-    const siteKey = getSiteKey();
-    if (!siteKey) {
-      throw new Error(
-        "reCAPTCHA is not configured. Ensure NEXT_PUBLIC_RECAPTCHA_SITE_KEY is set in Azure Static Web Apps → Environment variables (Production) and redeploy."
-      );
-    }
-
-    const g = window.grecaptcha;
-    if (!g) {
-      throw new Error("reCAPTCHA failed to load. Please refresh and try again.");
-    }
-
-    const token = await new Promise<string>((resolve, reject) => {
-      try {
-        g.ready(() => {
-          g.execute(siteKey, { action }).then(resolve).catch(reject);
-        });
-      } catch (e) {
-        reject(e);
-      }
-    });
-
-    if (!token) {
-      throw new Error("reCAPTCHA token was empty. Please try again.");
-    }
-
-    return token;
-  }
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setStatus("sending");
-    setErrorMsg("");
-
-    try {
-      if (!contactEndpoint) {
-        throw new Error(
-          "Contact endpoint is not configured. Set NEXT_PUBLIC_CONTACT_ENDPOINT in Azure Static Web Apps → Environment variables (Production) and redeploy."
-        );
-      }
-
-      const recaptchaAction = "contact";
-      const recaptchaToken = await getRecaptchaToken(recaptchaAction);
-
-      const res = await fetch(contactEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          firstName: form.firstName,
-          lastName: form.lastName,
-          email: form.email,
-          phone: form.phone,
-          message: form.message,
-          recaptchaToken,
-          recaptchaAction,
-        }),
-      });
-
-      if (!res.ok) {
-        const text = await res.text().catch(() => "");
-        throw new Error(text || `Failed to send message (HTTP ${res.status}).`);
-      }
-
-      setStatus("success");
-      setForm({ firstName: "", lastName: "", phone: "", email: "", message: "" });
-    } catch (err: any) {
-      setStatus("error");
-      setErrorMsg(err?.message || "Failed to send message.");
-    }
-  }
-
-  return (
-    <main>
-      <section className="heroSection">
-        <div className="container">
-          <div className="heroShell">
-            <div className="heroGrid">
-              <div className="heroCopy">
-                <h1 className="h1 heroMainTitle">
-                  Engineering Data Systems
-                  <br />
-                  <span className="gradientText">
-                    Making Inspection Reporting Faster, Simpler, and More Organized.
-                  </span>
-                </h1>
-
-                <p className="p heroLead">
-                  Airoflair develops clean, practical mobile tools for inspection teams, engineers and
-                  field professionals who need reliable workflows, structured reporting and polished output.
-                </p>
-
-                <div className="heroActions">
-                  <a className="btn btnPrimary" href="#products">
-                    Explore Products
-                  </a>
-                  <a className="btn btnGhost" href="#contact">
-                    Contact Us
-                  </a>
-                </div>
-
-                <div className="heroStats">
-                  <div className="statCard">
-                    <strong>Inspect</strong>
-                    <span>Advanced inspection workflows for professional reporting and structured field capture.</span>
-                  </div>
-                  <div className="statCard">
-                    <strong>Quick Inspect</strong>
-                    <span>Fast offline visual inspections with simple report creation on site.</span>
-                  </div>
-                  <div className="statCard">
-                    <strong>Data</strong>
-                    <span>Useful engineering tools and practical everyday calculators in one ecosystem.</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="heroVisual">
-                <div className="heroOpenStage">
-                  <div className="heroAmbientGlow heroAmbientGlowOne" />
-                  <div className="heroAmbientGlow heroAmbientGlowTwo" />
-
-                  <div className="heroMainImageWrap">
-                    <Image
-                      src={macbookMain}
-                      alt="Airoflair platform preview on MacBook"
-                      className="heroMainMacbook"
-                      priority
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
+export default function Home() {
+  return <>
+    {/* Full-bleed editorial hero: one industrial image, not a split-panel layout. */}
+    <section className="airo-landing" id="home" aria-label="Airoflair inspection management">
+      <div className="airo-landing-visual" aria-hidden="true">
+        <img
+          src="/images/airoflair-home-hero-restored.webp"
+          alt=""
+          width={1672}
+          height={941}
+          loading="eager"
+          fetchPriority="high"
+        />
+      </div>
+      <div className="airo-landing-shade" aria-hidden="true" />
+      <div className="container airo-landing-inner">
+        <div className="airo-landing-content">
+          <h1>Inspection.<br/>Integrity.<br/><span>Intelligence.</span></h1>
+          <p className="airo-landing-lede">From field inspections to confidently managed asset integrity.</p>
+          <p className="airo-landing-description">Airoflair Inspect connects your team, inspection templates, offline capture, approvals and professional reports in one practical platform.</p>
+          <div className="airo-landing-actions">
+            <a href={INSPECT_SIGNUP_URL} className="airo-landing-primary">Start with Inspect <span aria-hidden="true">↗</span></a>
+            <Link href="/inspect" className="airo-landing-secondary">Explore Inspect <span aria-hidden="true">→</span></Link>
           </div>
+          <div className="airo-landing-login">Already an Inspect customer? <a href={INSPECT_LOGIN_URL} target="_blank" rel="noopener noreferrer">Log in to your portal <span aria-hidden="true">↗</span></a></div>
         </div>
-      </section>
+        <div className="airo-landing-side-label" aria-hidden="true">OFFSHORE &nbsp; / &nbsp; ENERGY &nbsp; / &nbsp; INDUSTRY</div>
+      </div>
+    </section>
 
-      <section id="products" className="section productSection">
-        <div className="container sectionStack">
-          <div className="sectionIntro centerIntro">
-            <span className="eyebrow productsEyebrow">Products</span>
-            <h2 className="sectionTitle">One inspection app. Three ways to work.</h2>
-            <p className="sectionText">
-              Airoflair Inspect brings Company Login, Single User and Quick Inspect into one app.
-              Company Login and Single User also include the Airoflair Data engineering tools, giving
-              inspection professionals one consistent place to report, calculate and work in the field.
-            </p>
-          </div>
+    <nav className="airo-solution-rail home-width" aria-label="Airoflair solutions">
+      <div className="container airo-solution-rail-inner">
+        <Link href="/inspect" className="airo-solution-link airo-solution-featured">
+          <span className="airo-solution-number">01</span>
+          <span className="airo-solution-copy"><strong>Inspect</strong><small>Capture · Inspect · Report</small></span>
+          <span className="airo-solution-arrow" aria-hidden="true">↗</span>
+        </Link>
+        <Link href="/connect" className="airo-solution-link">
+          <span className="airo-solution-number">02</span>
+          <span className="airo-solution-copy"><strong>Connect</strong><small>Enterprise integrity management</small></span>
+          <span className="airo-solution-arrow" aria-hidden="true">↗</span>
+        </Link>
+        <Link href="/digital-products" className="airo-solution-link">
+          <span className="airo-solution-number">03</span>
+          <span className="airo-solution-copy"><strong>Digital Products</strong><small>Custom software for industry</small></span>
+          <span className="airo-solution-arrow" aria-hidden="true">↗</span>
+        </Link>
+      </div>
+    </nav>
 
-          <article className="productPanel productPanelAccent">
-            <div className="productPanelGrid">
-              <div className="productContent">
-                <div className="productBrandRow">
-                  <Image src={inspectLogo} alt="Airoflair Inspect" className="brandLogo" />
-                </div>
-                <h3 className="productHeading">Airoflair Inspect</h3>
-                <p className="productText">
-                  Airoflair Inspect is the single mobile app for Airoflair inspection workflows. Choose
-                  Company Login for managed team inspections, Single User for professional independent
-                  reporting, or Quick Inspect when you need a simple, fast and free inspection tool.
-                </p>
-                <div className="modeGrid">
-                  <div className="modeCard">
-                    <strong>Company Login</strong>
-                    <span>Portal-controlled users, templates, assigned inspections and company reporting workflows.</span>
-                  </div>
-                  <div className="modeCard">
-                    <strong>Single User</strong>
-                    <span>Full professional inspection reporting for individual users, with Data tools included.</span>
-                  </div>
-                  <div className="modeCard">
-                    <strong>Quick Inspect</strong>
-                    <span>Simple, fast and free inspection reporting for straightforward field work.</span>
-                  </div>
-                </div>
-                <ul className="productBullets">
-                  <li>One Airoflair Inspect app across all inspection workflows</li>
-                  <li>Airoflair Data tools included with Company Login and Single User</li>
-                  <li>Company inspections prepared in the portal and completed on mobile</li>
-                  <li>Professional reporting with a workflow suited to the way you work</li>
-                </ul>
-                <div className="heroActions inspectActions">
-                  <a className="btn btnPrimary" href="#inspect-company-plans">
-                    View Company Plans
-                  </a>
-                  <a className="btn btnGhost" href={INSPECT_SIGNUP_URL}>
-                    Create Company Account
-                  </a>
-                </div>
-                <div className="badgeRow">
-                  <a href={appLinks.inspect.apple} target="_blank" rel="noreferrer" aria-label="Airoflair Inspect on the App Store">
-                    <Image src={appleStore} alt="App Store" width={140} height={42} style={{ height: 42, width: "auto" }} />
-                  </a>
-                  <a href={appLinks.inspect.google} target="_blank" rel="noreferrer" aria-label="Airoflair Inspect on Google Play">
-                    <Image src={googlePlay} alt="Google Play" width={140} height={42} style={{ height: 42, width: "auto" }} />
-                  </a>
-                </div>
-              </div>
+    <div className="home-inspect-story">
+    <section className="section home-inspect-modes home-width"><div className="container">
+      <div className="section-heading section-heading-center"><ProductBrandLogo product="inspect" centered /><h2>One inspection app. Three ways to work.</h2><p>Built around real workflows for inspection contractors, engineers and organisations managing field inspections.</p></div>
+      <div className="mode-cards">
+        <article><span className="mode-number">01 / COMPANY LOGIN</span><h3>Inspection management for teams</h3><p>Approved templates, user assignments, inspection controls, review and reporting — managed from your company portal.</p><Link href="/inspect#company-workflows" className="text-link">Company workflows ↗</Link></article>
+        <article><span className="mode-number">02 / SINGLE USER</span><h3>Independent professional reporting</h3><p>Create detailed inspection reports directly in the mobile app, with useful engineering data tools included.</p><Link href="/inspect#mobile-app" className="text-link">Mobile experience ↗</Link></article>
+        <article><span className="mode-number">03 / QUICK INSPECT</span><h3>Simple inspections. Free to use.</h3><p>Capture essential inspection information and photographs with a fast, straightforward workflow.</p><Link href="/inspect#mobile-app" className="text-link">Discover Quick Inspect ↗</Link></article>
+      </div>
+      <div className="home-integrity-ribbon">
+        <div className="home-integrity-image"><img src="/images/inspect-integrity-tech.webp" alt="Illustrative industrial inspection team and digitally connected integrity observations" loading="lazy" /></div>
+        <div className="home-integrity-caption"><span>INSPECTION INTELLIGENCE</span><strong>Inspection data that works beyond the field.</strong><p>Bring the right observations, asset information and reporting into one consistent workflow.</p></div>
+      </div>
+    </div></section>
 
-              <div className="galleryGrid galleryGridFour inspectGalleryGrid">
-                <div className="galleryItem inspectGalleryItem">
-                  <Image src={inspectShot1} alt="Airoflair Inspect preview 1" className="galleryImage inspectGalleryImage" />
-                </div>
-                <div className="galleryItem inspectGalleryItem">
-                  <Image src={inspectShot2} alt="Airoflair Inspect preview 2" className="galleryImage inspectGalleryImage" />
-                </div>
-                <div className="galleryItem inspectGalleryItem">
-                  <Image src={inspectShot3} alt="Airoflair Inspect preview 3" className="galleryImage inspectGalleryImage" />
-                </div>
-                <div className="galleryItem inspectGalleryItem">
-                  <Image src={inspectShot4} alt="Airoflair Inspect preview 4" className="galleryImage inspectGalleryImage" />
-                </div>
-              </div>
-            </div>
-          </article>
+    <section className="section section-soft home-inspect-feature home-width"><div className="container feature-split">
+      <div className="feature-visual inspect-product-scene"><img src="/images/inspect-mobile-industrial-scene.webp" alt="Airoflair Inspect mobile interface in a professional offshore inspection control room" loading="lazy" width="1586" height="992" /></div>
+      <div className="feature-copy"><span className="kicker">CAPTURE · INSPECT · REPORT</span><h2>Made for inspectors. Built for companies.</h2><p>Set up company inspection templates in the portal, assign work to inspectors and capture results in the field. Manage inspections through review and sign-off before issuing professional reports.</p>
+        <ul className="check-list"><li>Company-controlled inspection templates</li><li>Inspection results, photos and drawings</li><li>Anomaly management and equipment records</li><li>Temporary repairs and risk-based inspection</li><li>Professional reporting and Reports Centre</li></ul>
+        <div className="inline-actions"><Link href="/inspect" className="btn btn-primary">View the Inspect platform ↗</Link><a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className="text-link">App Store ↗</a><a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer" className="text-link">Google Play ↗</a></div>
+      </div>
+    </div></section>
+    </div>
 
-          <section id="inspect-company-plans" className="inspectPricingPanel">
-            <div className="sectionIntro centerIntro compactPricingIntro">
-              <span className="eyebrow productsEyebrow">Airoflair Inspect Company Plans</span>
-              <h2 className="sectionTitle">Choose a plan and start with a 30-day free trial</h2>
-              <p className="sectionText">
-                Choose the level of integrity management functionality your team needs. Payment authorisation is required before the first 30-day free trial starts. Cancelling stops upcoming renewals and a second free trial is not available.
-              </p>
-            </div>
+    <section className="section home-width"><div className="container connect-editorial">
+      <div className="editorial-copy"><ProductBrandLogo product="connect" /><h2>Enterprise integrity management. Connected by design.</h2><p>Connect is Airoflair's configurable platform for asset owners and industrial organisations that need inspection, integrity and asset information managed together.</p>
+        <div className="editorial-columns"><span>Asset hierarchy & components</span><span>Inspection plans & results</span><span>Anomaly & temporary repairs</span><span>Integrity dashboards & intelligence</span></div>
+        <Link href="/connect" className="btn btn-dark">Explore Connect ↗</Link>
+      </div>
+      <div className="photo-panel"><img src="/images/asset-intelligence-tech.webp" alt="Illustrative industrial asset integrity monitoring with digitally connected plant and pipework" loading="lazy"/></div>
+    </div></section>
 
-            <div className="pricingGrid">
-              {companyPlans.map((plan) => (
-                <div key={plan.name} className={`pricingCard ${plan.highlighted ? "pricingCardFeatured" : ""}`}>
-                  {plan.highlighted && <div className="popularBadge">Most Popular</div>}
-                  <h3>{plan.name}</h3>
-                  <div className="pricingAmountRow">
-                    <span className="pricingAmount">{plan.monthly}</span>
-                    {plan.monthly !== "Custom" && <span className="pricingPeriod">/ month</span>}
-                  </div>
-                  <p className="pricingYearly">
-                    {plan.monthly === "Custom" ? plan.yearly : `${plan.yearly} / year`}
-                  </p>
-                  <p className="pricingInspectors">{plan.inspectors}</p>
-                  <p className="pricingDescription">{plan.description}</p>
-                  <ul className="pricingFeatures">
-                    {plan.features.map((feature) => (
-                      <li key={feature}>{feature}</li>
-                    ))}
-                  </ul>
-                  <a
-                    className="btn btnPrimary pricingButton"
-                    href={plan.contactOnly ? "#contact" : INSPECT_SIGNUP_URL}
-                  >
-                    {plan.contactOnly ? "Contact Us" : `Choose ${plan.name}`}
-                  </a>
-                </div>
-              ))}
-            </div>
+    <section className="section section-soft home-width"><div className="container">
+      <div className="section-heading section-heading-between"><div><span className="kicker">AIROFLAIR CUSTOM SOFTWARE</span><h2>Digital Products built around your operation.</h2><p>Specialist software concepts that can be scoped and developed to suit your company's processes and teams.</p></div><Link href="/digital-products" className="btn btn-outline">Explore Digital Products ↗</Link></div>
+      <div className="digital-mini-grid">{digitalProducts.map(p=><Link href={`/digital-products#${p.id}`} className="digital-mini-card" key={p.id}><span className="mini-index">{p.number}</span><span className="digital-mini-kicker">{p.overline}</span><h3>{p.name}</h3><p>{p.description}</p><span className="tile-action">Explore solution ↗</span></Link>)}</div>
+    </div></section>
 
-            <div className="pricingSignupBar">
-              <strong>Ready to start?</strong>
-              <span>Create your company account and configure your inspection workspace.</span>
-              <a className="btn btnPrimary" href={INSPECT_SIGNUP_URL}>
-                Sign Up for Airoflair Inspect
-              </a>
-            </div>
-
-            <div className="inspectWorkflowGrid">
-              <div className="workflowCard">
-                <h3>1. Sign up and choose your plan</h3>
-                <p>Select the company plan that matches your inspector count, create your company account and begin configuring your inspection portal.</p>
-              </div>
-              <div className="workflowCard">
-                <h3>2. Set up company templates</h3>
-                <p>Approved templates will be controlled from the portal so inspectors only see the templates released for use.</p>
-              </div>
-              <div className="workflowCard">
-                <h3>3. Assign inspections to mobile</h3>
-                <p>Inspection work can be prepared in the company dashboard and then completed by inspectors in the Airoflair Inspect app.</p>
-              </div>
-            </div>
-          </section>
-
-          <article className="productPanel">
-            <div className="productPanelGrid productPanelGridMediaWide reverseOnDesktop">
-              <div className="galleryGrid galleryGridTwo quickGalleryGrid">
-                <div className="galleryItem quickGalleryItem">
-                  <Image src={quickShot1} alt="Quick Inspect workflow preview 1" className="galleryImage" />
-                </div>
-                <div className="galleryItem quickGalleryItem">
-                  <Image src={quickShot2} alt="Quick Inspect workflow preview 2" className="galleryImage" />
-                </div>
-              </div>
-
-              <div className="productContent productContentRight">
-                <div className="featureLabelRow">
-                  <span className="featureLabel">Inside Airoflair Inspect</span>
-                  <span className="featureLabel featureLabelFree">Free</span>
-                </div>
-                <h3 className="productHeading">Quick Inspect</h3>
-                <p className="productText">
-                  Quick Inspect is the simple, fast and free inspection option inside Airoflair Inspect.
-                  It is designed for straightforward field reporting when you want to capture the essentials
-                  and produce a clean inspection report with minimal setup.
-                </p>
-                <ul className="productBullets">
-                  <li>Fast visual inspection workflow</li>
-                  <li>Simple photo capture and report creation</li>
-                  <li>Free inspection option for quick field work</li>
-                  <li>Available directly inside the Airoflair Inspect app</li>
-                </ul>
-                <div className="badgeRow">
-                  <a href={appLinks.inspect.apple} target="_blank" rel="noreferrer" aria-label="Airoflair Inspect on the App Store">
-                    <Image src={appleStore} alt="App Store" width={140} height={42} style={{ height: 42, width: "auto" }} />
-                  </a>
-                  <a href={appLinks.inspect.google} target="_blank" rel="noreferrer" aria-label="Airoflair Inspect on Google Play">
-                    <Image src={googlePlay} alt="Google Play" width={140} height={42} style={{ height: 42, width: "auto" }} />
-                  </a>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <article className="productPanel">
-            <div className="productPanelGrid">
-              <div className="productContent">
-                <div className="featureLabelRow">
-                  <span className="featureLabel">Built into Airoflair Inspect</span>
-                  <span className="featureLabel">Company + Single User</span>
-                </div>
-                <h3 className="productHeading">Engineering Data Tools</h3>
-                <p className="productText">
-                  The engineering calculators and field utilities previously provided through Airoflair Data
-                  are now built into Airoflair Inspect for Company Login and Single User. This keeps inspection
-                  reporting and frequently used technical tools together in one professional app.
-                </p>
-                <ul className="productBullets">
-                  <li>Engineering calculators and unit conversions</li>
-                  <li>Inspection and radiography utilities</li>
-                  <li>Mechanical, electrical and HVAC field tools</li>
-                  <li>Included with Company Login and Single User</li>
-                </ul>
-              </div>
-
-              <div className="galleryGrid galleryGridThree dataGalleryGrid">
-                <div className="galleryItem dataGalleryItem">
-                  <Image src={dataShot1} alt="Engineering Data tools preview 1" className="galleryImage" />
-                </div>
-                <div className="galleryItem dataGalleryItem">
-                  <Image src={dataShot2} alt="Engineering Data tools preview 2" className="galleryImage" />
-                </div>
-                <div className="galleryItem dataGalleryItem">
-                  <Image src={dataShot3} alt="Engineering Data tools preview 3" className="galleryImage" />
-                </div>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section id="platform" className="section platformSection">
-        <div className="container">
-          <div className="platformShell panel">
-            <div className="sectionIntro centerIntro">
-              <span className="eyebrow productsEyebrow">Why Airoflair</span>
-              <h2 className="sectionTitle">Built around practical field work, not unnecessary complexity</h2>
-              <p className="sectionText">
-                Airoflair focuses on professional digital tools that are useful in real environments.
-                The products are designed to help users work faster, stay organised and create cleaner output
-                whether they are carrying out inspections, managing site information or using technical tools on the go.
-              </p>
-            </div>
-
-            <div className="featuresGrid enhancedFeaturesGrid">
-              <div className="featureCard">
-                <h3>Designed for real workflows</h3>
-                <p>
-                  Airoflair tools are built around practical use in the field, with clean layouts,
-                  straightforward actions and fast access to the functions that matter.
-                </p>
-              </div>
-
-              <div className="featureCard">
-                <h3>Professional output</h3>
-                <p>
-                  From inspection reporting to technical calculations, the focus is on helping users
-                  produce work that looks clear, organised and professional.
-                </p>
-              </div>
-
-              <div className="featureCard">
-                <h3>Simple to use</h3>
-                <p>
-                  The experience is designed to feel modern and easy to navigate, without clutter or
-                  overcomplicated workflows getting in the way.
-                </p>
-              </div>
-
-              <div className="featureCard">
-                <h3>One connected inspection app</h3>
-                <p>
-                  Company Login, Single User, Quick Inspect and engineering Data tools now work within
-                  Airoflair Inspect, giving users a clearer and more consistent software experience.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="contact" className="stripWhite">
-        <div className="container">
-          <div className="contactWrap">
-            <div className="panel contactPanel">
-              <div className="contactHeader">
-                <h2>Contact Us</h2>
-                <p>Please fill in the form below and we will get back to you.</p>
-                <p className="small muted" style={{ marginTop: 8 }}>
-                  For Airoflair Inspect company plans, include the plan name you want to start with: Starter, Professional, Team or Enterprise.
-                </p>
-              </div>
-
-              <div className="contactGrid">
-                <form onSubmit={onSubmit}>
-                  <div className="formGrid">
-                    <input
-                      className="input"
-                      placeholder="First Name"
-                      value={form.firstName}
-                      onChange={(e) => setForm({ ...form, firstName: e.target.value })}
-                      required
-                    />
-                    <input
-                      className="input"
-                      placeholder="Last Name"
-                      value={form.lastName}
-                      onChange={(e) => setForm({ ...form, lastName: e.target.value })}
-                      required
-                    />
-
-                    <input
-                      className="input"
-                      placeholder="Contact No."
-                      value={form.phone}
-                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                      required
-                    />
-                    <input
-                      className="input"
-                      placeholder="Email"
-                      type="email"
-                      value={form.email}
-                      onChange={(e) => setForm({ ...form, email: e.target.value })}
-                      required
-                    />
-
-                    <div className="formGridFull">
-                      <textarea
-                        className="textarea"
-                        placeholder="Message"
-                        value={form.message}
-                        onChange={(e) => setForm({ ...form, message: e.target.value })}
-                        required
-                      />
-                    </div>
-
-                    <div
-                      className="formGridFull"
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 12,
-                        flexWrap: "wrap",
-                        marginTop: 4,
-                      }}
-                    >
-                      <button type="submit" className="btn btnPrimary" disabled={status === "sending"} style={{ minWidth: 260 }}>
-                        {status === "sending" ? "Sending..." : "SEND MESSAGE"}
-                      </button>
-
-                      {status === "success" && (
-                        <span className="small" style={{ color: "#1f7a3b", fontWeight: 700 }}>
-                          Message sent successfully.
-                        </span>
-                      )}
-
-                      {status === "error" && (
-                        <span className="small" style={{ color: "#b42318", fontWeight: 700 }}>
-                          {errorMsg || "Failed to send. Please try again."}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                </form>
-
-                <aside className="contactRight">
-                  <div className="contactRightInner">
-                    <div className="infoRow">
-                      <Image src={whatsappIcon} alt="WhatsApp" width={18} height={18} style={{ display: "block" }} />
-                      <span style={{ color: "#0b1220", fontWeight: 800 }}>+27 64 762 7501</span>
-                    </div>
-
-                    <div className="infoRow">
-                      <Image src={mailIcon} alt="Email" width={18} height={18} style={{ display: "block" }} />
-                      <div style={{ display: "grid", gap: 2 }}>
-                        <span style={{ color: "#0b1220", fontWeight: 800 }}>info@airoflair.com</span>
-                        <span style={{ color: "#0b1220", fontWeight: 800 }}>support@airoflair.com</span>
-                      </div>
-                    </div>
-                  </div>
-                </aside>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-  );
+    <section className="section home-width"><div className="container cta-split">
+      <div className="cta-photo"><img src="/images/cta-tech-integrity.webp" alt="Industrial asset integrity and inspection planning with digital maintenance intelligence" loading="lazy"/></div>
+      <div className="cta-info"><span className="kicker">READY TO GET STARTED?</span><h2>Bring your inspection workflow together.</h2><p>Start with Airoflair Inspect, or talk to the team about a custom enterprise integrity or digital software solution.</p><div className="hero-actions"><a href={INSPECT_SIGNUP_URL} className="btn btn-primary">Sign up for Inspect ↗</a><Link href="/contact" className="btn btn-outline">Talk to Airoflair</Link></div></div>
+    </div></section>
+  </>;
 }

@@ -1,0 +1,12 @@
+/* Contact hero — shift the unchanged tanker image left to reveal the ship's stern.
+   Scoped to Contact only; no changes to the global stylesheet are required. */
+.tankerFraming {
+  object-position: 94% 45% !important;
+}
+
+/* Retain the existing mobile framing so narrow views remain legible. */
+@media (max-width: 650px) {
+  .tankerFraming {
+    object-position: 62% center !important;
+  }
+}

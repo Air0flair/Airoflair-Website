@@ -1,119 +1,44 @@
-"use client";
+'use client';
 
-import { useMemo, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import { useState } from 'react';
+import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+import Image from 'next/image';
+import logo from '@/assets/images/logo.png';
+import { INSPECT_LOGIN_URL, INSPECT_SIGNUP_URL } from '@/lib/site';
 
-import logo from "@/assets/images/logo.png";
-
-const INSPECT_SIGNUP_URL = "https://inspect.airoflair.com/signup";
+const navigation = [
+  {label:'Home', href:'/'},
+  {label:'Inspect', href:'/inspect'},
+  {label:'Connect', href:'/connect'},
+  {label:'Digital Products', href:'/digital-products'},
+  {label:'Pricing', href:'/pricing'},
+  {label:'Contact', href:'/contact'},
+];
 
 export default function Header() {
-  const [open, setOpen] = useState(false);
-
-  const nav = useMemo(
-    () => [
-      { label: "Products", href: "/#products" },
-      { label: "Pricing", href: "/#inspect-company-plans" },
-      { label: "Platform", href: "/#platform" },
-      { label: "Contact", href: "/#contact" },
-    ],
-    []
-  );
-
-  return (
-    <header className="headerWrap">
-      <div className="container">
-        <div className="headerRow">
-          <div className="headerLeft">
-            <Link
-              href="/"
-              aria-label="Airoflair Home"
-              onClick={() => setOpen(false)}
-              className="brandLink"
-            >
-              <Image
-                src={logo}
-                alt="Airoflair"
-                priority
-                className="headerLogo"
-              />
-            </Link>
-          </div>
-
-          <div className="headerCenter">
-            <nav className="navRow" aria-label="Primary">
-              {nav.map((item) => (
-                <a key={item.href} className="navLink" href={item.href}>
-                  {item.label}
-                </a>
-              ))}
-            </nav>
-          </div>
-
-          <div className="headerRight">
-            <div className="headerActions" aria-label="Account actions">
-              <a className="headerButton headerButtonPrimary" href={INSPECT_SIGNUP_URL}>
-                Sign Up
-              </a>
-              <a
-                className="headerButton headerButtonGhost"
-                href="https://inspect.airoflair.com"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Login
-              </a>
-            </div>
-
-            <button
-              className="burger"
-              aria-label="Open menu"
-              aria-expanded={open}
-              onClick={() => setOpen((v) => !v)}
-            >
-              <div className="burgerLines" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-              </div>
-            </button>
-          </div>
-        </div>
-
-        {open && (
-          <div className="mobileMenu">
-            <div className="mobileMenuInner">
-              {nav.map((item) => (
-                <a
-                  key={item.href}
-                  className="btn"
-                  href={item.href}
-                  onClick={() => setOpen(false)}
-                >
-                  {item.label}
-                </a>
-              ))}
-              <a
-                className="btn btnPrimary"
-                href={INSPECT_SIGNUP_URL}
-                onClick={() => setOpen(false)}
-              >
-                Sign Up
-              </a>
-              <a
-                className="btn btnGhost"
-                href="https://inspect.airoflair.com"
-                target="_blank"
-                rel="noreferrer"
-                onClick={() => setOpen(false)}
-              >
-                Login
-              </a>
-            </div>
-          </div>
-        )}
+  const [isOpen, setOpen] = useState(false);
+  const pathname = usePathname();
+  return <header className="site-header">
+    <div className="container header-inner">
+      <Link href="/" className="brand-logo" aria-label="Airoflair home" onClick={()=>setOpen(false)}>
+        <Image src={logo} alt="Airoflair Engineering Data Systems" priority />
+      </Link>
+      <nav className="desktop-nav" aria-label="Main navigation">
+        {navigation.map(n=><Link key={n.href} href={n.href} className={pathname===n.href?'nav-link active':'nav-link'}>{n.label}</Link>)}
+      </nav>
+      <div className="header-actions">
+        <a className="btn btn-primary header-signup" href={INSPECT_SIGNUP_URL}>Sign Up <span aria-hidden="true">↗</span></a>
+        <a className="header-login" href={INSPECT_LOGIN_URL} target="_blank" rel="noopener noreferrer">Login</a>
+        <button type="button" className="menu-toggle" aria-label={isOpen?'Close menu':'Open menu'} aria-expanded={isOpen} aria-controls="mobile-navigation" onClick={()=>setOpen(!isOpen)}>
+          <span></span><span></span><span></span>
+        </button>
       </div>
-    </header>
-  );
+    </div>
+    {isOpen&&<nav id="mobile-navigation" className="mobile-nav" aria-label="Mobile navigation">
+      {navigation.map(n=><Link key={n.href} href={n.href} className={pathname===n.href?'mobile-link active':'mobile-link'} onClick={()=>setOpen(false)}>{n.label}</Link>)}
+      <a href={INSPECT_SIGNUP_URL} className="btn btn-primary" onClick={()=>setOpen(false)}>Sign Up ↗</a>
+      <a href={INSPECT_LOGIN_URL} className="btn btn-outline" target="_blank" rel="noopener noreferrer" onClick={()=>setOpen(false)}>Login</a>
+    </nav>}
+  </header>;
 }
