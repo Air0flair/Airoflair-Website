@@ -122,7 +122,6 @@ export default function ConnectPage() {
               height="941"
               loading="lazy"
             />
-            <figcaption>CONNECTED ASSETS · INSPECTIONS · INTEGRITY</figcaption>
           </figure>
         </div>
       </section>
@@ -151,7 +150,6 @@ export default function ConnectPage() {
               alt="Example Airoflair Connect integrity management dashboard"
               loading="lazy"
             />
-            <figcaption>Connect integrity management dashboard — example interface</figcaption>
           </figure>
         </div>
       </section>

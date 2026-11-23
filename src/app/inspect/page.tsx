@@ -118,7 +118,6 @@ export default function InspectPage() {
               alt="Airoflair Inspect company dashboard with inspection workflow and operational oversight"
               loading="lazy"
             />
-            <figcaption>Inspect company dashboard — example interface</figcaption>
           </figure>
         </div>
       </section>
