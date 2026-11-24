@@ -1,11 +1,13 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 
-export const metadata: Metadata = {
-  title: 'Connect — Enterprise Integrity Management',
-  description:
-    'Airoflair Connect brings inspection, asset registers, integrity management, and engineering information together in a configurable enterprise environment.',
-};
+export const metadata = pageMetadata({
+  title: 'Airoflair Connect | Asset Integrity Management',
+  description: 'Explore configurable enterprise asset integrity management: inspection plans, equipment registers, anomaly management, RBI and connected asset information.',
+  path: '/connect',
+  image: '/images/connect-integrity-hero-clear-v2.webp',
+  imageAlt: 'Process plant with connected asset integrity, inspection planning and monitoring interfaces',
+});
 
 const modules = [
   { name: 'Sites & Facilities', detail: 'Organise operational sites, facilities and the assets within them.', group: 'ASSET FOUNDATION' },
@@ -33,10 +35,10 @@ export default function ConnectPage() {
   return (
     <>
       <section className="connect-tech-hero">
-        <div className="connect-tech-hero-background" aria-hidden="true">
+        <div className="connect-tech-hero-background">
           <img
             src="/images/connect-integrity-hero-clear-v2.webp"
-            alt=""
+            alt="Industrial process plant with inspection scheduling and asset integrity monitoring visualisations"
             width="1672"
             height="941"
             loading="eager"

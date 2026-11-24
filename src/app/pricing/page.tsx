@@ -1,12 +1,15 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import Plans from '@/components/Plans';
 import { INSPECT_SIGNUP_URL } from '@/lib/site';
 
-export const metadata: Metadata = {
-  title: 'Inspect Pricing',
-  description: 'Explore Airoflair Inspect company pricing plans. Connect and Digital Products are quoted as custom systems.',
-};
+export const metadata = pageMetadata({
+  title: 'Airoflair Inspect Pricing | Company Plans',
+  description: 'Compare Airoflair Inspect plans for mobile inspections, templates and reporting. Connect and Digital Products are quoted as custom solutions.',
+  path: '/pricing',
+  image: '/images/pricing-integrity-tech-hero.webp',
+  imageAlt: 'Modern skyscraper skyline used for Airoflair inspection management pricing',
+});
 
 const steps = [
   { number: '01', title: 'Plan', detail: 'Templates & assignments' },
@@ -19,8 +22,8 @@ export default function PricingPage() {
   return (
     <main className="pricing-tech-page">
       <section className="pricing-tech-hero" aria-labelledby="pricing-tech-title">
-        <div className="pricing-tech-hero-photo" aria-hidden="true">
-          <img src="/images/pricing-integrity-tech-hero.webp" alt="" />
+        <div className="pricing-tech-hero-photo">
+          <img src="/images/pricing-integrity-tech-hero.webp" alt="Modern skyscrapers against an evening skyline" />
         </div>
         <div className="pricing-tech-hero-shade" aria-hidden="true" />
         <div className="container pricing-tech-hero-inner">

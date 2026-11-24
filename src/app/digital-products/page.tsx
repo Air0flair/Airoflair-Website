@@ -1,12 +1,14 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { digitalProducts } from '@/lib/site';
 
-export const metadata: Metadata = {
-  title: 'Digital Products — Custom Industrial Software',
-  description:
-    'Explore custom digital solutions by Airoflair: AI inspection analysis, Asset Intelligence, Maintenance Intelligence, Planner and Learn.',
-};
+export const metadata = pageMetadata({
+  title: 'Industrial AI & Custom Software | Airoflair',
+  description: 'Explore Airoflair custom software for AI-assisted inspection summaries, asset intelligence, maintenance management, planning and workforce training.',
+  path: '/digital-products',
+  image: '/images/digital-products-tech-hero-v2.png',
+  imageAlt: 'Industrial engineers using AI-assisted visual inspection and connected planning tools',
+});
 
 function ProductVisual({ id, name, overline }: { id: string; name: string; overline: string }) {
   const label = name.toUpperCase();

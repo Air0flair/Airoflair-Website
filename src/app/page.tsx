@@ -1,21 +1,24 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import ProductBrandLogo from '@/components/ProductBrandLogo';
 import { APP_STORE_URL, GOOGLE_PLAY_URL, INSPECT_LOGIN_URL, INSPECT_SIGNUP_URL, digitalProducts } from '@/lib/site';
 
-export const metadata: Metadata = {
-  title:'Professional Inspection Management & Asset Integrity',
-  description:'Airoflair Inspect combines professional inspection reporting, offline mobile capture and company workflows. Explore Connect enterprise integrity management and custom software.',
-};
+export const metadata = pageMetadata({
+  title: 'Airoflair | Inspection & Asset Integrity Software',
+  description: 'Airoflair delivers inspection management software, offline inspection reporting and asset integrity solutions for oil and gas and industrial teams.',
+  path: '/',
+  image: '/images/airoflair-home-hero-restored.webp',
+  imageAlt: 'Offshore platform with digital inspection and asset integrity monitoring',
+});
 
 export default function Home() {
   return <>
     {/* Full-bleed editorial hero: one industrial image, not a split-panel layout. */}
     <section className="airo-landing" id="home" aria-label="Airoflair inspection management">
-      <div className="airo-landing-visual" aria-hidden="true">
+      <div className="airo-landing-visual">
         <img
           src="/images/airoflair-home-hero-restored.webp"
-          alt=""
+          alt="Offshore oil and gas platform with digital inspection and asset integrity visualisations"
           width={1672}
           height={941}
           loading="eager"

@@ -1,22 +1,25 @@
-import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import ContactForm from '@/components/ContactForm';
 import styles from './contact-hero.module.css';
 
-export const metadata: Metadata = {
-  title: 'Contact',
-  description: 'Contact Airoflair about Inspect, Connect, custom Digital Products or an enterprise integrity management solution.',
-};
+export const metadata = pageMetadata({
+  title: 'Contact Airoflair | Inspection & Integrity Software',
+  description: 'Contact Airoflair for inspection software demonstrations, company accounts, enterprise integrity management and tailored industrial digital solutions.',
+  path: '/contact',
+  image: '/images/contact-inspection-tech-hero.webp',
+  imageAlt: 'Oil tanker alongside an illuminated petroleum terminal at dusk',
+});
 
 
 export default function ContactPage() {
   return (
     <main className="contact-tech-page">
       <section className="contact-tech-hero" aria-labelledby="contact-tech-title">
-        <div className="contact-tech-hero-photo" aria-hidden="true">
+        <div className="contact-tech-hero-photo">
           <img
             src="/images/contact-inspection-tech-hero.webp"
-            alt=""
+            alt="Oil tanker berthed at an illuminated coastal storage terminal at dusk"
             className={styles.tankerFraming}
           />
         </div>

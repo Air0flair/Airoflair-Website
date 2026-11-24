@@ -1,5 +1,15 @@
 // src/app/terms-of-service/page.tsx
 
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata = pageMetadata({
+  title: 'Airoflair Terms of Service',
+  description: 'Read the Airoflair Terms of Service governing access to its website, inspection applications and related digital services.',
+  path: '/terms-of-service',
+  image: '/images/brand-logo.webp',
+  imageAlt: 'Airoflair logo',
+});
+
 export default function TermsOfServicePage() {
   return (
     <main className="section">

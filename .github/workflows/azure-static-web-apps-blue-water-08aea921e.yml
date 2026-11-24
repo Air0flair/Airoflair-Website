@@ -58,6 +58,13 @@ jobs:
           github_id_token: ${{ steps.idtoken.outputs.result }}
           ###### End of Repository/Build Configurations ######
 
+      # IndexNow notifications occur only after a successful production deployment.
+      - name: Notify IndexNow of published marketing URLs
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.builddeploy.outcome == 'success'
+        continue-on-error: true
+        run: node scripts/submit-indexnow.mjs
+
+
   close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
     runs-on: ubuntu-latest

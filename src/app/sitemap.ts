@@ -1,32 +1,22 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/seo';
 
+/** Public, canonical marketing pages only. Excludes Inspect and Connect login portals. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://airoflair.com";
+  const entries = [
+    ['/', 'weekly', 1.0],
+    ['/inspect', 'monthly', 0.9],
+    ['/connect', 'monthly', 0.8],
+    ['/digital-products', 'monthly', 0.8],
+    ['/pricing', 'monthly', 0.7],
+    ['/contact', 'monthly', 0.7],
+    ['/privacy-policy', 'yearly', 0.2],
+    ['/terms-of-service', 'yearly', 0.2],
+  ] as const;
 
-  return [
-    {
-      url: `${baseUrl}/`,
-      lastModified: new Date(),
-      changeFrequency: "weekly",
-      priority: 1.0,
-    },
-    ...["inspect", "connect", "digital-products", "pricing", "contact"].map((path) => ({
-      url: `${baseUrl}/${path}`,
-      lastModified: new Date(),
-      changeFrequency: "monthly" as const,
-      priority: path === "inspect" ? 0.9 : 0.7,
-    })),
-    {
-      url: `${baseUrl}/privacy-policy`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
-    {
-      url: `${baseUrl}/terms-of-service`,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
-      priority: 0.4,
-    },
-  ];
+  return entries.map(([path, changeFrequency, priority]) => ({
+    url: path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`,
+    changeFrequency,
+    priority,
+  }));
 }

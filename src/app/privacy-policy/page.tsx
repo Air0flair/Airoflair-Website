@@ -1,5 +1,15 @@
 // src/app/privacy-policy/page.tsx
 
+import { pageMetadata } from '@/lib/seo';
+
+export const metadata = pageMetadata({
+  title: 'Airoflair Privacy Policy',
+  description: 'Read the Airoflair Privacy Policy to understand how personal information is collected, used and protected across its website and inspection applications.',
+  path: '/privacy-policy',
+  image: '/images/brand-logo.webp',
+  imageAlt: 'Airoflair logo',
+});
+
 export default function PrivacyPolicyPage() {
   return (
     <main className="section">

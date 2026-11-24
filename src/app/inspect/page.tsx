@@ -1,12 +1,14 @@
-import type { Metadata } from 'next';
+import { pageMetadata, SITE_URL } from '@/lib/seo';
 import { APP_STORE_URL, GOOGLE_PLAY_URL, INSPECT_LOGIN_URL, INSPECT_SIGNUP_URL } from '@/lib/site';
 import Plans from '@/components/Plans';
 
-export const metadata: Metadata = {
-  title: 'Inspect — Professional Inspection Management',
-  description:
-    'Inspection templates, offline mobile inspections, sign-off and professional reporting for individuals and company inspection teams.',
-};
+export const metadata = pageMetadata({
+  title: 'Airoflair Inspect | Inspection Management Software',
+  description: 'Manage inspection templates, assigned work, offline mobile inspections and professional PDF reporting with Airoflair Inspect for individuals and teams.',
+  path: '/inspect',
+  image: '/images/inspect-hero-tech.png',
+  imageAlt: 'Industrial inspection engineers using Airoflair Inspect in a processing plant',
+});
 
 const workflowCards = [
   ['01', 'Inspection templates', 'Use consistent templates for visual and specialist inspections.'],
@@ -30,14 +32,30 @@ const modeCards = [
   ['Quick Inspect', 'Simple free inspections for straightforward capture and reporting.'],
 ] as const;
 
+const inspectSoftwareSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  '@id': `${SITE_URL}/inspect#software`,
+  name: 'Airoflair Inspect',
+  url: `${SITE_URL}/inspect`,
+  description: 'Inspection management software for templates, assigned inspections, offline field capture and professional reports.',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web, Android, iOS',
+  publisher: { '@id': `${SITE_URL}/#organization` },
+};
+
 export default function InspectPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(inspectSoftwareSchema).replace(/</g, '\\u003c') }}
+      />
       <section className="inspect-tech-hero">
-        <div className="inspect-tech-hero-media" aria-hidden="true">
+        <div className="inspect-tech-hero-media">
           <img
             src="/images/inspect-hero-tech.png"
-            alt=""
+            alt="Inspection engineers wearing protective equipment while using a tablet in an industrial process plant"
             width="1672"
             height="941"
             loading="eager"
